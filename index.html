@@ -5,23 +5,45 @@
 <style>
 :root{--bg:#23185c;--card:#fff8e8;--ink:#1d1540;--teal:#2ed3c6;--sun:#ffc83d;--coral:#ff6b6b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg) radial-gradient(#ffffff14 1px,transparent 1px) 0 0/18px 18px;color:#fff;font:500 17px/1.45 Nunito,sans-serif}
-main{max-width:720px;margin:auto;padding:16px}
-h1,h2{font-family:Bungee,sans-serif;font-weight:400;margin:.3em 0}h1{font-size:clamp(2.6rem,12vw,5rem);color:var(--sun);text-shadow:5px 5px 0 var(--coral)}
-.card{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 #0006;padding:16px;margin:14px 0;white-space:pre-line}
-.pista{border-style:dashed;background:#d9fbf8}
-button,input{font:800 1rem Nunito,sans-serif;border:3px solid var(--ink);border-radius:10px;padding:12px 16px;margin:5px 0}
-button{background:var(--sun);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}button:active{transform:translateY(3px);box-shadow:none}
-button.op{display:block;width:100%;text-align:left}button.sel{background:var(--teal)}
-:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-input{width:100%;background:#fff}
-.tablero{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:.8rem}
-.tablero div{border:2px solid var(--teal);border-radius:8px;padding:8px 2px}.tablero .aqui{background:var(--teal);color:var(--ink);font-weight:800}
-.rec{display:flex;justify-content:space-between;flex-wrap:wrap;font-weight:800;margin:10px 0}
-</style></head><body><main id="app"></main>
+body{margin:0;min-height:100vh;color:#fff;font:500 17px/1.45 Nunito,sans-serif;background:radial-gradient(#ffffff17 1.5px,transparent 2px) 0 0/22px 22px,radial-gradient(circle at 50% 0,#4a35a8,#23185c 60%,#160f3d) fixed}
+main{max-width:720px;margin:auto;padding:16px 16px 70px;text-align:center}
+h1,h2{font-family:Bungee,sans-serif;font-weight:400;margin:.2em 0;line-height:1.15}h2{font-size:1.35rem}
+h1{font-size:clamp(2.8rem,13vw,5.5rem);color:var(--sun);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--coral)}
+.card,.marco{background:var(--card);color:var(--ink);border:4px solid var(--ink);border-radius:18px;box-shadow:0 7px 0 #0007;margin:16px 0;overflow:hidden}
+.card{padding:16px;white-space:pre-line;text-align:left}
+.banda{background:var(--sun);border-bottom:4px solid var(--ink);padding:8px;font-weight:800}
+.marco h2{padding:16px}
+.ic{width:1.6em;height:1.6em;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.logo{width:120px;animation:gira 1s cubic-bezier(.2,1.4,.4,1)}
+button,input{font:800 1.05rem Nunito,sans-serif;border:3px solid var(--ink);border-radius:14px;padding:12px 18px;margin:6px 0}
+button{background:var(--sun);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .1s}
+button:hover{transform:translateY(-2px)}button:active{transform:translateY(4px);box-shadow:none}
+button.op{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card)}button.sel{background:var(--teal)}
+.letra{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+input{width:100%;background:#fff;text-align:center}
+.tablero{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:.75rem;font-weight:800}
+.tablero div{background:#ffffff1c;border-radius:14px;padding:6px 0;border:3px solid #ffffff33}
+.tablero .ic{display:block;margin:auto;background:#fff8e8;border-radius:50%;padding:3px;width:2.6em;height:2.6em}
+.tablero .aqui{background:var(--teal);border-color:var(--ink);color:var(--ink);transform:translateY(-4px)}
+.hud{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.hud>div{flex:1;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:30px;padding:6px 10px;font-weight:800;white-space:nowrap}
+.hud .ic{width:1.35em;height:1.35em}
+.asientos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.asientos .marco{margin:0;padding:12px;font-weight:800}
+.dado{width:80px;animation:rueda .9s ease-out}
+.pts{font:400 3rem Bungee,sans-serif;text-align:center}
+#son{position:fixed;right:10px;bottom:10px;font-size:.85rem;padding:6px 12px}
+.nuevo .marco{animation:entra .4s ease-out}
+.papel{position:fixed;top:-20px;width:10px;height:16px;animation:cae 3s linear forwards;pointer-events:none}
+@keyframes entra{from{transform:scale(.85);opacity:0}}
+@keyframes gira{from{transform:rotate(-200deg) scale(0)}}
+@keyframes rueda{from{transform:rotate(-720deg) translateY(-60px)}}
+@keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main><button id="son" onclick="silencio(this)">Silenciar</button>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="arte.js"></script>
 <script>
 // Cartas: s situación, p pistas, o opciones, e [capital,confianza] ({d:[éxito,fallo]} usa dado), l lección
 const C=[
@@ -106,42 +128,52 @@ function anfitrion(){
   }
   if(E.paso!==antes)sala.child("estado").set(JSON.stringify(E));
 }
-setInterval(()=>{if(R){anfitrion();const E=leer(),t=document.getElementById("t");if(E&&t)t.textContent=Math.max(0,Math.ceil((E.fin-ahora())/1000))}},500);
+setInterval(()=>{if(R){anfitrion();const E=leer(),t=document.getElementById("t");if(E&&t){const s=String(Math.max(0,Math.ceil((E.fin-ahora())/1000)));if(s!==t.textContent&&+s<=5&&+s>0)sonar("tic");t.textContent=s}}},500);
 
-const votar=x=>sala.child("votos/j"+yo).set(leer().paso+":"+x);
+const votar=x=>sonar("voto")||sala.child("votos/j"+yo).set(leer().paso+":"+x);
 const empezar=()=>sala.child("estado").set(JSON.stringify({cap:10,conf:5,r:0,norma:-1,usado:false,paso:1,fase:"voto",fin:ahora()+90000}));
-const op=(l,t,mio)=>`<button class="op ${mio===l?"sel":""}" onclick="votar('${l}')">${l}) ${esc(t)}</button>`;
+const op=(l,t,mio)=>`<button class="op ${mio===l?"sel":""}" onclick="votar('${l}')"><span class="letra">${l}</span>${esc(t)}</button>`;
+const marco=(banda,cuerpo,color="#ffc83d")=>`<div class="marco"><div class="banda" style="background:${color}">${banda}</div>${cuerpo}</div>`;
 
 function vista(){
-  if(!R)return `<h1>Sinergia</h1><p>Un estudio, varios cargos y cada quien sabe solo una parte. Decidan juntos.</p>
-  <input id="nom" placeholder="Su nombre" maxlength="16"><button onclick="entrar(true)">Crear sala</button>
-  <input id="cod" placeholder="Código de sala"><button onclick="entrar(false)">Unirse a la sala</button>
-  <div class="card">${REGLAS}</div>`;
-  const J=R.jugadores,E=leer();
-  if(J.some(j=>j.fuera))return `<div class="card">Alguien salió de la partida.</div><button onclick="location.reload()">Volver al inicio</button>`;
-  if(!E)return `<h2>Sala ${codigo}</h2><div class="card">Compartan el código. Jugadores (${J.length} de 4):\n${J.map(j=>esc(j.n)).join("\n")}</div>
-  ${yo?"<p>Esperando a quien creó la sala.</p>":J.length>1?`<button onclick="empezar()">Empezar partida</button>`:"<p>Falta al menos una persona.</p>"}`;
+  if(!R)return `${LOGO}<h1>Sinergia</h1><p><b>El juego de crear un estudio, juntos.</b><br>De 2 a 4 jugadores. Cada quien sabe solo una parte.</p><input id="nom" placeholder="Su nombre" maxlength="16" aria-label="Su nombre"><button onclick="entrar(true)">Crear sala</button><input id="cod" placeholder="Código de sala" aria-label="Código de sala"><button onclick="entrar(false)">Unirse a la sala</button>${marco("Cómo se juega",`<div style="padding:14px;white-space:pre-line;text-align:left">${REGLAS}</div>`,"#2ed3c6")}`;
+  const J=R.jugadores,E=leer(),salir=`<button onclick="location.reload()">Volver al inicio</button>`;
+  if(J.some(j=>j.fuera))return marco("Partida interrumpida","<h2>Alguien salió de la partida</h2>","#ff8a7a")+salir;
+  if(!E)return `${LOGO}<h2>Sala ${codigo}</h2><p>Compartan este código con su equipo.</p><div class="asientos">${CARGO.map(([ic,col],i)=>`<div class="marco" style="background:${J[i]?col:"#d9d4ee"}">${icono(ic,"#fff8e8")}<br>${J[i]?esc(J[i].n):"Libre"}</div>`).join("")}</div><br>${yo?"<p>Esperando a quien creó la sala.</p>":J.length>1?`<button onclick="empezar()">Empezar partida</button>`:"<p>Falta al menos una persona.</p>"}`;
   const c=C[E.r],ronda=Math.floor(E.r/2),mio=(String((R.votos||{})["j"+yo]||"").startsWith(E.paso+":"))?R.votos["j"+yo].split(":")[1]:"";
-  let h=`<div class="tablero">${ETAPA.map((e,i)=>`<div class="${i===ronda?"aqui":""}">${i===ronda?"♟️ ":""}${e}</div>`).join("")}</div>
-  <div class="rec"><span>🪙 Capital ${E.cap}</span><span>${"❤️".repeat(E.conf)} Confianza ${E.conf}/8</span></div>`;
-  const vocero=esc(J[E.r%J.length].n);
+  let h=`<div class="tablero">${ETAPA.map((e,i)=>`<div class="${i===ronda?"aqui":""}">${icono(["foco","codigo","cohete","trofeo"][i])}${e}</div>`).join("")}</div><div class="hud"><div>${icono("moneda","#ffc83d")} Capital ${E.cap}</div><div aria-label="Confianza ${E.conf} de 8">${Array.from({length:8},(_,i)=>icono("corazon",i<E.conf?"#ff6b6b":"#ddd")).join("")}</div></div>`;
   if(E.fase==="fin"){
-    const p=E.cap+E.conf,titulo=perdio(E)?"La empresa cerró":p>=16?"Empresa consolidada":p>=10?"Empresa en crecimiento":"Sobrevivientes";
-    return h+`<h2>${titulo}</h2><div class="card">${p} puntos\n\nLo aprendido:\n${C.slice(0,E.r+1).map(k=>"• "+k.l).join("\n")}\n\n¿Qué haría distinto su equipo?</div><button onclick="location.reload()">Volver al inicio</button>`;
+    const p=E.cap+E.conf,mal=perdio(E),titulo=mal?"La empresa cerró":p>=16?"Empresa consolidada":p>=10?"Empresa en crecimiento":"Sobrevivientes";
+    return h+marco(titulo,`<div style="padding:16px;text-align:center">${icono(mal?"rayo":"trofeo","#ffc83d")}<div class="pts">${p}</div>puntos</div>`,mal?"#ff8a7a":"#ffc83d")+`<div class="card">Lo aprendido:\n${C.slice(0,E.r+1).map(k=>"• "+k.l).join("\n")}\n\n¿Qué haría distinto su equipo?</div>`+salir;
   }
-  if(E.fase==="res")return h+`<div class="card">${esc(E.res)}</div><button class="${mio?"sel":""}" onclick="votar('OK')">Continuar</button> <span>${votos(E,["OK"]).filter(x=>x).length} de ${J.length} listos</span>`;
-  const esNorma=E.fase==="norma"||(E.fase==="desempate"&&E.origen==="norma");
-  h+=`<div class="card"><h2>${esNorma?"Elijan una norma para el resto de la partida":c.s}</h2></div>`;
-  if(!esNorma)h+=`<div class="card pista">Solo usted ve esto:\n${MAPA[J.length][yo].map(k=>ROL[k]+": "+c.p[k]).join("\n")}</div>`;
+  if(E.fase==="res"){
+    const d=[...E.res.matchAll(/(?:Salió|Repetido:) (\d)/g)].pop();
+    return h+marco("Resultado",`<div style="padding:16px;white-space:pre-line">${d?dado(+d[1])+"<br>":""}${esc(E.res.replace("🎲 ",""))}</div>`,"#2ed3c6")+`<button class="${mio?"sel":""}" onclick="votar('OK')">Continuar</button><p>${votos(E,["OK"]).filter(x=>x).length} de ${J.length} listos</p>`;
+  }
+  const esNorma=E.fase==="norma"||(E.fase==="desempate"&&E.origen==="norma"),vocero=esc(J[E.r%J.length].n);
+  h+=esNorma?marco("Norma del equipo","<h2>Elijan una norma para el resto de la partida</h2>","#b9a4ff"):marco(`Reto ${E.r+1} de 8`,`<h2>${icono(RETO[E.r],"#ffc83d")}<br>${c.s}</h2>`);
+  if(!esNorma)h+=MAPA[J.length][yo].map(k=>marco(`${icono(CARGO[k][0],"#fff8e8")} ${ROL[k]}: solo usted ve esto`,`<div style="padding:14px">${c.p[k]}</div>`,CARGO[k][1])).join("");
   if(E.fase==="desempate")h+=`<p>Empate entre ${E.empate.map(i=>"ABC"[i]).join(" y ")}. Decide ${vocero}.</p>`;
-  else h+=`<p>⏱ <b id="t">${Math.max(0,Math.ceil((E.fin-ahora())/1000))}</b> s. Vocero: ${vocero}. Ya votaron ${votos(E,["A","B","C"]).filter(x=>x).length} de ${J.length}.</p>`;
-  return h+(esNorma?NORMAS:c.o.map((o,i)=>o+(c.e[i].d?" 🎲":""))).map((t,i)=>op("ABC"[i],t,mio)).join("");
+  else h+=`<p>${icono("reloj","#fff8e8")} <b id="t">${Math.max(0,Math.ceil((E.fin-ahora())/1000))}</b> s. Vocero: ${vocero}. Ya votaron ${votos(E,["A","B","C"]).filter(x=>x).length} de ${J.length}.</p>`;
+  return h+(esNorma?NORMAS:c.o.map((o,i)=>o+(c.e[i].d?" (se lanza dado)":""))).map((t,i)=>op("ABC"[i],t,mio)).join("");
+}
+// Sonidos y celebración al cambiar de fase
+let visto=0,antes=10+5;
+function efectos(E){
+  if(!E||E.paso===visto)return false;
+  visto=E.paso;const total=E.cap+E.conf;
+  if(E.fase==="res"){if(/Salió/.test(E.res))sonar("dado");setTimeout(()=>sonar(total<antes?"mal":"bien"),/Salió/.test(E.res)?800:0)}
+  else if(E.fase==="fin"){
+    sonar(perdio(E)?"pierde":"gana");
+    if(!perdio(E))for(let i=0;i<60;i++){const p=document.createElement("i");p.className="papel";p.style.cssText=`left:${Math.random()*100}vw;background:${CARGO[i%4][1]};animation-delay:${Math.random()}s`;document.body.append(p);setTimeout(()=>p.remove(),4500)}
+  }else sonar("reto");
+  antes=total;return true;
 }
 // No repintar si nada cambió, para no borrar lo que se está escribiendo
 function pintar(){
   const escrito=["nom","cod"].map(i=>document.getElementById(i)?.value);
   const h=vista()+(aviso?`<p role="alert">${aviso}</p>`:"");
-  if(h===ultimo)return;ultimo=h;$.innerHTML=h;
+  if(h===ultimo)return;ultimo=h;$.classList.toggle("nuevo",efectos(R&&leer()));$.innerHTML=h;
   ["nom","cod"].forEach((id,i)=>{const e=document.getElementById(id);if(e&&escrito[i])e.value=escrito[i]});
 }
 pintar();
