@@ -1,0 +1,8 @@
+body{background:#1d1540 url(oficina.svg) center/cover fixed}
+main{background:#2a1d6ae8;min-height:100vh;border-inline:4px solid var(--ink)}
+.desc{margin:0;padding:0 18px 18px;text-align:left}
+.pizarra{background:#fff;border:8px solid #b9bed0;outline:4px solid var(--ink);border-radius:8px;border-bottom-width:18px}
+.pizarra h2{padding-bottom:8px}
+.carpeta{margin-top:40px;overflow:visible;background:#ffe9b0;border-radius:4px 18px 18px}
+.carpeta .banda{position:relative;top:-30px;margin:0 0 -30px -4px;width:fit-content;max-width:100%;border:4px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;font-size:.9rem}
+.acta{background:repeating-linear-gradient(#fff 0 27px,#cfe4f5 27px 29px);border-width:10px 8px 8px;border-color:#9a6240;outline:3px solid var(--ink)}
