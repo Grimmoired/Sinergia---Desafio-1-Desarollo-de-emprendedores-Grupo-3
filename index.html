@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sinergia</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#23185c;--card:#fff8e8;--ink:#1d1540;--teal:#2ed3c6;--sun:#ffc83d;--coral:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(#ffffff14 1px,transparent 1px) 0 0/18px 18px;color:#fff;font:500 17px/1.45 Nunito,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2{font-family:Bungee,sans-serif;font-weight:400;margin:.3em 0}h1{font-size:clamp(2.6rem,12vw,5rem);color:var(--sun);text-shadow:5px 5px 0 var(--coral)}
+.card{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 #0006;padding:16px;margin:14px 0;white-space:pre-line}
+.pista{border-style:dashed;background:#d9fbf8}
+button,input{font:800 1rem Nunito,sans-serif;border:3px solid var(--ink);border-radius:10px;padding:12px 16px;margin:5px 0}
+button{background:var(--sun);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}button:active{transform:translateY(3px);box-shadow:none}
+button.op{display:block;width:100%;text-align:left}button.sel{background:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input{width:100%;background:#fff}
+.tablero{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:.8rem}
+.tablero div{border:2px solid var(--teal);border-radius:8px;padding:8px 2px}.tablero .aqui{background:var(--teal);color:var(--ink);font-weight:800}
+.rec{display:flex;justify-content:space-between;flex-wrap:wrap;font-weight:800;margin:10px 0}
+</style></head><body><main id="app"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+// Cartas: s situación, p pistas, o opciones, e [capital,confianza] ({d:[éxito,fallo]} usa dado), l lección
+const C=[
+{s:"¿Qué juego hacemos?",p:["Hay fondos para 3 meses.","Los profesores buscan juegos cortos.","Un mundo 3D tomaría un año.","Nadie sabe modelar en 3D."],o:["Hacer un RPG 3D","Hacer un juego 2D corto","Que cada quien haga su prototipo"],e:[[-3,0],[0,1],[0,-1]],l:"Una meta compartida enfoca los recursos."},
+{s:"¿Cómo nos organizamos?",p:["Rehacer trabajo cuesta dinero.","Los cambios del cliente le llegan a cualquiera.","Dos personas ya programaron lo mismo.","Todos quieren opinar en todo."],o:["Un responsable por área, con consulta","Todos hacen de todo","Un jefe decide todo"],e:[[0,1],[-1,0],[0,-2]],l:"Los roles claros evitan duplicar trabajo."},
+{s:"Piden agregar modo en línea",p:["Un cliente paga por una demo este mes.","Al cliente le interesa la historia, no jugar en línea.","El modo en línea toma 6 semanas.","Dos personas están ilusionadas con el modo en línea."],o:["Agregarlo","Descartarlo sin discutir","Dejarlo para la versión 2 y explicar por qué"],e:[{d:[[3,0],[-3,0]]},[0,-1],[1,0]],l:"Priorizar un producto mínimo viable protege al equipo."},
+{s:"Arte y código se culpan",p:["Cada semana perdida cuesta caro.","La demo es en 10 días.","Las imágenes llegan en tamaños distintos.","Nunca se acordó un formato."],o:["Buscar quién falló","Reunirse y acordar un formato","Ignorarlo"],e:[[0,-2],[0,1],[-1,-1]],l:"Un conflicto se resuelve atacando el problema, no a la persona."},
+{s:"Los probadores no entienden el tutorial",p:["Aguantamos una semana de atraso.","Las reseñas iniciales pesan mucho.","Arreglarlo toma 5 días.","Quien lo diseñó está a la defensiva."],o:["Revisarlo en equipo sin culpar","Publicar así","Rehacerlo sin avisar al autor"],e:[[-1,1],[-2,0],[0,-2]],l:"La retroalimentación respetuosa mejora el producto."},
+{s:"Una editora ofrece dinero",p:["La oferta cubre 4 meses.","La editora exige exclusividad.","Piden una fecha imposible.","El equipo quiere conservar su idea."],o:["Firmar ya","Rechazar","Negociar fecha y condiciones"],e:[{d:[[4,0],[-1,-2]]},[0,0],[3,0]],l:"Negociar con información de todos crea mejores acuerdos."},
+{s:"No llegamos a la fecha",p:["Mover la fecha es posible, pero no gratis.","Se puede lanzar con menos niveles.","Faltan 3 niveles y solo cabe 1.","Hay señales de agotamiento."],o:["Trasnochar dos semanas","Lanzar con menos niveles","Cancelar"],e:[{d:[[2,0],[0,-3]]},[1,1],[-3,0]],l:"Cuidar al equipo también es gestionar la empresa."},
+{s:"Error grave el día del estreno",p:["Los reembolsos ya empezaron.","El público valora que se le avise.","La solución toma un día con ayuda.","Quien cometió el error quiere ocultarlo."],o:["Avisar y resolverlo juntos","Callar y corregir","Señalar al responsable"],e:[[2,1],[-1,0],[0,-3]],l:"La responsabilidad compartida genera confianza."}];
+const ROL=["Finanzas","Mercado","Programación","Talento"],MAPA={2:[[0,2],[1,3]],3:[[0,3],[1],[2]],4:[[0],[1],[2],[3]]};
+const ETAPA=["Idea","Prototipo","Lanzamiento","Empresa"],NORMAS=["Segunda oportunidad: repetir un dado fallido","Más diálogo: 30 segundos extra","Red de apoyo: proteger 1 de confianza"];
+const REGLAS="Objetivo: dirigir juntos un estudio y completar 4 rondas.\nCada cargo tiene pistas privadas: cuéntenlas sin mostrar la pantalla.\nVoten en secreto. En empate decide el vocero, que rota.\nDado: con unanimidad se gana con 3 o más; sin ella, con 5 o más.\nCada ronda cuesta 1 de capital.\nPierden si el capital o la confianza llegan a 0.\nPuntaje final = capital + confianza.";
+
+const $=document.getElementById("app");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+let db,sala,codigo,yo=-1,R=null,offset=0,aviso="",ultimo="";
+const ahora=()=>Date.now()+offset;
+try{firebase.initializeApp(firebaseConfig);db=firebase.database();db.ref(".info/serverTimeOffset").on("value",s=>offset=s.val()||0)}
+catch(e){aviso="Falta configurar Firebase en firebase-config.js"}
+
+async function entrar(crear){
+  const nombre=document.getElementById("nom").value.trim().slice(0,16);
+  codigo=crear?Math.random().toString(36).slice(2,6).toUpperCase():document.getElementById("cod").value.trim().toUpperCase();
+  if(!db||!nombre||!/^[A-Z0-9]{1,6}$/.test(codigo)){aviso=db?"Escriban su nombre y, para unirse, el código.":aviso;return pintar()}
+  sala=db.ref("salas/"+codigo);
+  if(!crear&&!(await sala.get()).exists()){aviso="Esa sala no existe. Revisen el código.";return pintar()}
+  if((await sala.child("estado").get()).exists()){aviso="Esa partida ya empezó.";return pintar()}
+  const t=await sala.child("jugadores").transaction(j=>{j=j||[];if(j.length>=4)return;j.push({n:nombre});return j});
+  if(!t.committed){aviso="La sala está llena.";return pintar()}
+  yo=t.snapshot.val().length-1;aviso="";
+  sala.child("jugadores/"+yo+"/fuera").onDisconnect().set(true);
+  sala.on("value",s=>{R=s.val();anfitrion();pintar()});
+}
+
+// El jugador 0 (quien crea la sala) es la única autoridad sobre la partida
+const leer=()=>R&&R.estado?JSON.parse(R.estado):null;
+const votos=(E,validos)=>R.jugadores.map((_,i)=>{const [p,x]=String((R.votos||{})["j"+i]||"").split(":");return +p===E.paso&&validos.includes(x)?x:null});
+const fase=(E,f,seg)=>{E.fase=f;E.paso++;E.fin=seg?ahora()+seg*1000:0};
+const tiempo=E=>(E.r>=6?60:90)+(E.norma===1?30:0);
+const perdio=E=>E.cap<=0||E.conf<=0;
+function aplicar(E,c,k){
+  if(k<0&&E.norma===2&&E.r>=4&&!E.usado){k++;E.usado=true}
+  E.cap=Math.max(0,E.cap+c);E.conf=Math.max(0,Math.min(8,E.conf+k));
+}
+function elegir(E,i,unanime){
+  if(E.origen==="norma"){E.norma=i;return fase(E,"voto",tiempo(E))}
+  const c=C[E.r];let ef=c.e[i],dado="";
+  if(ef.d){
+    const meta=unanime?3:5,tirar=()=>1+Math.floor(Math.random()*6);let d=tirar();
+    dado=`🎲 Salió ${d} (necesitaban ${meta} o más)`;
+    if(d<meta&&E.norma===0&&E.r>=4&&!E.usado){E.usado=true;d=tirar();dado+=`. Repetido: ${d}`}
+    ef=ef.d[d>=meta?0:1];
+  }
+  const c0=E.cap,k0=E.conf,s=n=>(n>0?"+":"")+n;aplicar(E,...ef);
+  E.res=`Eligieron: ${c.o[i]}\n${dado}\nCapital ${s(E.cap-c0)}, confianza ${s(E.conf-k0)}\n\nLección: ${c.l}${E.r%2?"\nAl continuar pagan la ronda: capital -1":""}`;
+  fase(E,"res");
+}
+function anfitrion(){
+  if(yo!==0)return;const E=leer();if(!E||E.fase==="fin")return;
+  const antes=E.paso,abc=["A","B","C"];
+  if(E.fase==="voto"||E.fase==="norma"){
+    const v=votos(E,abc),todos=v.every(x=>x);
+    if(todos||ahora()>=E.fin){
+      E.origen=E.fase;
+      if(!v.some(x=>x)){if(E.fase==="voto")aplicar(E,0,-1);fase(E,perdio(E)?"fin":E.fase,30)}
+      else{
+        const n=abc.map(l=>v.filter(x=>x===l).length),max=Math.max(...n),top=[0,1,2].filter(i=>n[i]===max),iv=abc.indexOf(v[E.r%v.length]);
+        if(top.length===1)elegir(E,top[0],max===v.length);
+        else if(top.includes(iv))elegir(E,iv,false);
+        else{E.empate=top;fase(E,"desempate")}
+      }
+    }
+  }else if(E.fase==="desempate"){
+    const i=abc.indexOf(votos(E,abc)[E.r%R.jugadores.length]);
+    if(E.empate.includes(i))elegir(E,i,false);
+  }else if(votos(E,["OK"]).every(x=>x)){
+    if(!perdio(E)&&E.r%2)E.cap--;
+    if(perdio(E)||E.r===7)fase(E,"fin");
+    else{E.r++;E.r===4?fase(E,"norma",90):fase(E,"voto",tiempo(E))}
+  }
+  if(E.paso!==antes)sala.child("estado").set(JSON.stringify(E));
+}
+setInterval(()=>{if(R){anfitrion();const E=leer(),t=document.getElementById("t");if(E&&t)t.textContent=Math.max(0,Math.ceil((E.fin-ahora())/1000))}},500);
+
+const votar=x=>sala.child("votos/j"+yo).set(leer().paso+":"+x);
+const empezar=()=>sala.child("estado").set(JSON.stringify({cap:10,conf:5,r:0,norma:-1,usado:false,paso:1,fase:"voto",fin:ahora()+90000}));
+const op=(l,t,mio)=>`<button class="op ${mio===l?"sel":""}" onclick="votar('${l}')">${l}) ${esc(t)}</button>`;
+
+function vista(){
+  if(!R)return `<h1>Sinergia</h1><p>Un estudio, varios cargos y cada quien sabe solo una parte. Decidan juntos.</p>
+  <input id="nom" placeholder="Su nombre" maxlength="16"><button onclick="entrar(true)">Crear sala</button>
+  <input id="cod" placeholder="Código de sala"><button onclick="entrar(false)">Unirse a la sala</button>
+  <div class="card">${REGLAS}</div>`;
+  const J=R.jugadores,E=leer();
+  if(J.some(j=>j.fuera))return `<div class="card">Alguien salió de la partida.</div><button onclick="location.reload()">Volver al inicio</button>`;
+  if(!E)return `<h2>Sala ${codigo}</h2><div class="card">Compartan el código. Jugadores (${J.length} de 4):\n${J.map(j=>esc(j.n)).join("\n")}</div>
+  ${yo?"<p>Esperando a quien creó la sala.</p>":J.length>1?`<button onclick="empezar()">Empezar partida</button>`:"<p>Falta al menos una persona.</p>"}`;
+  const c=C[E.r],ronda=Math.floor(E.r/2),mio=(String((R.votos||{})["j"+yo]||"").startsWith(E.paso+":"))?R.votos["j"+yo].split(":")[1]:"";
+  let h=`<div class="tablero">${ETAPA.map((e,i)=>`<div class="${i===ronda?"aqui":""}">${i===ronda?"♟️ ":""}${e}</div>`).join("")}</div>
+  <div class="rec"><span>🪙 Capital ${E.cap}</span><span>${"❤️".repeat(E.conf)} Confianza ${E.conf}/8</span></div>`;
+  const vocero=esc(J[E.r%J.length].n);
+  if(E.fase==="fin"){
+    const p=E.cap+E.conf,titulo=perdio(E)?"La empresa cerró":p>=16?"Empresa consolidada":p>=10?"Empresa en crecimiento":"Sobrevivientes";
+    return h+`<h2>${titulo}</h2><div class="card">${p} puntos\n\nLo aprendido:\n${C.slice(0,E.r+1).map(k=>"• "+k.l).join("\n")}\n\n¿Qué haría distinto su equipo?</div><button onclick="location.reload()">Volver al inicio</button>`;
+  }
+  if(E.fase==="res")return h+`<div class="card">${esc(E.res)}</div><button class="${mio?"sel":""}" onclick="votar('OK')">Continuar</button> <span>${votos(E,["OK"]).filter(x=>x).length} de ${J.length} listos</span>`;
+  const esNorma=E.fase==="norma"||(E.fase==="desempate"&&E.origen==="norma");
+  h+=`<div class="card"><h2>${esNorma?"Elijan una norma para el resto de la partida":c.s}</h2></div>`;
+  if(!esNorma)h+=`<div class="card pista">Solo usted ve esto:\n${MAPA[J.length][yo].map(k=>ROL[k]+": "+c.p[k]).join("\n")}</div>`;
+  if(E.fase==="desempate")h+=`<p>Empate entre ${E.empate.map(i=>"ABC"[i]).join(" y ")}. Decide ${vocero}.</p>`;
+  else h+=`<p>⏱ <b id="t">${Math.max(0,Math.ceil((E.fin-ahora())/1000))}</b> s. Vocero: ${vocero}. Ya votaron ${votos(E,["A","B","C"]).filter(x=>x).length} de ${J.length}.</p>`;
+  return h+(esNorma?NORMAS:c.o.map((o,i)=>o+(c.e[i].d?" 🎲":""))).map((t,i)=>op("ABC"[i],t,mio)).join("");
+}
+// No repintar si nada cambió, para no borrar lo que se está escribiendo
+function pintar(){
+  const escrito=["nom","cod"].map(i=>document.getElementById(i)?.value);
+  const h=vista()+(aviso?`<p role="alert">${aviso}</p>`:"");
+  if(h===ultimo)return;ultimo=h;$.innerHTML=h;
+  ["nom","cod"].forEach((id,i)=>{const e=document.getElementById(id);if(e&&escrito[i])e.value=escrito[i]});
+}
+pintar();
+</script></body></html>
