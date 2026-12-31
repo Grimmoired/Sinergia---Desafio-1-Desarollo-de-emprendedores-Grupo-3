@@ -39,7 +39,7 @@ input{width:100%;background:#fff;text-align:center}
 @keyframes rueda{from{transform:rotate(-720deg) translateY(-60px)}}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><main id="app"></main><button id="son" onclick="silencio(this)">Silenciar</button>
+</style><link rel="stylesheet" href="oficina.css"></head><body><main id="app"></main><button id="son" onclick="silencio(this)">Silenciar</button>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
@@ -124,7 +124,7 @@ setInterval(()=>{if(R){anfitrion();const E=leer(),t=document.getElementById("t")
 const votar=x=>sonar("voto")||sala.child("votos/j"+yo).set(leer().paso+":"+x);
 const empezar=()=>sala.child("estado").set(JSON.stringify({mazo:sortear(),cap:10,conf:5,r:0,norma:-1,usado:false,paso:1,fase:"voto",fin:ahora()+90000}));
 const op=(l,t,mio)=>`<button class="op ${mio===l?"sel":""}" onclick="votar('${l}')"><span class="letra">${l}</span>${esc(t)}</button>`;
-const marco=(banda,cuerpo,color="#ffc83d")=>`<div class="marco"><div class="banda" style="background:${color}">${banda}</div>${cuerpo}</div>`;
+const marco=(banda,cuerpo,color="#ffc83d",clase="")=>`<div class="marco ${clase}"><div class="banda" style="background:${color}">${banda}</div>${cuerpo}</div>`;
 
 function vista(){
   if(!R)return `${LOGO}<h1>Sinergia</h1><p><b>El juego de crear un estudio, juntos.</b><br>De 2 a 4 jugadores. Cada quien sabe solo una parte.</p><input id="nom" placeholder="Su nombre" maxlength="16" aria-label="Su nombre"><button onclick="entrar(true)">Crear sala</button><input id="cod" placeholder="Código de sala" aria-label="Código de sala"><button onclick="entrar(false)">Unirse a la sala</button>${marco("Cómo se juega",`<div style="padding:14px;white-space:pre-line;text-align:left">${REGLAS}</div>`,"#2ed3c6")}`;
@@ -139,11 +139,11 @@ function vista(){
   }
   if(E.fase==="res"){
     const d=[...E.res.matchAll(/(?:Salió|Repetido:) (\d)/g)].pop();
-    return h+marco("Resultado",`<div style="padding:16px;white-space:pre-line">${d?dado(+d[1])+"<br>":""}${esc(E.res.replace("🎲 ",""))}</div>`,"#2ed3c6")+`<button class="${mio?"sel":""}" onclick="votar('OK')">Continuar</button><p>${votos(E,["OK"]).filter(x=>x).length} de ${J.length} listos</p>`;
+    return h+marco("Resultado",`<div style="padding:16px;white-space:pre-line">${d?dado(+d[1])+"<br>":""}${esc(E.res.replace("🎲 ",""))}</div>`,"#2ed3c6","acta")+`<button class="${mio?"sel":""}" onclick="votar('OK')">Continuar</button><p>${votos(E,["OK"]).filter(x=>x).length} de ${J.length} listos</p>`;
   }
   const esNorma=E.fase==="norma"||(E.fase==="desempate"&&E.origen==="norma"),vocero=esc(J[E.r%J.length].n);
-  h+=esNorma?marco("Norma del equipo","<h2>Elijan una norma para el resto de la partida</h2>","#b9a4ff"):marco(`Reto ${E.r+1} de 8`,`<h2>${icono(c.i,"#ffc83d")}<br>${c.s}</h2>`);
-  if(!esNorma)h+=MAPA[J.length][yo].map(k=>marco(`${icono(CARGO[k][0],"#fff8e8")} ${ROL[k]}: solo usted ve esto`,`<div style="padding:14px">${c.p[k]}</div>`,CARGO[k][1])).join("");
+  h+=esNorma?marco("Norma del equipo","<h2>Elijan una norma para el resto de la partida</h2>","#b9a4ff"):marco(`Reto ${E.r+1} de 8`,`<h2>${icono(c.i,"#ffc83d")}<br>${c.s}</h2><p class="desc">${c.d}</p>`,"#ffc83d","pizarra");
+  if(!esNorma)h+=MAPA[J.length][yo].map(k=>marco(`${icono(CARGO[k][0],"#fff8e8")} ${ROL[k]}: solo usted ve esto`,`<div style="padding:14px">${c.p[k]}</div>`,CARGO[k][1],"carpeta")).join("");
   if(E.fase==="desempate")h+=`<p>Empate entre ${E.empate.map(i=>"ABC"[i]).join(" y ")}. Decide ${vocero}.</p>`;
   else h+=`<p>${icono("reloj","#fff8e8")} <b id="t">${Math.max(0,Math.ceil((E.fin-ahora())/1000))}</b> s. Vocero: ${vocero}. Ya votaron ${votos(E,["A","B","C"]).filter(x=>x).length} de ${J.length}.</p>`;
   return h+(esNorma?NORMAS:c.o.map((o,i)=>o+(c.e[i].d?" (se lanza dado)":""))).map((t,i)=>op("ABC"[i],t,mio)).join("");
