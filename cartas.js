@@ -31,3 +31,31 @@ k(3,"barras","¿Qué hacemos con las ganancias?",["Sin reserva, un mes malo nos 
 k(3,"hoja","El equipo creció de golpe",["No hay dinero para cursos externos.","Los clientes repiten las mismas preguntas.","Los nuevos no entienden el código.","Nadie sabe a quién acudir."],["Que aprendan solos","Mentores y una guía escrita","Que todo pase por una persona"],[[-1,-1],[1,1],[-1,-2]],"Compartir el conocimiento sostiene la empresa.");
 // Sortea 2 cartas de cada fase, sin repetir
 const sortear=()=>[0,1,2,3].flatMap(f=>{const m=C.map((c,n)=>c.et===f?n:-1).filter(n=>n>=0);return [0,1].map(()=>m.splice(Math.floor(Math.random()*m.length),1)[0])});
+
+// Contexto de cada problema, en el mismo orden que las cartas
+[
+"El estudio acaba de nacer y debe elegir su primer proyecto. Hay muchas ideas y entusiasmo, pero de esta decisión dependerán los próximos meses de trabajo.",
+"En la primera semana reinó el desorden: se cruzaron tareas y nadie supo quién debía decidir. Antes de producir, hay que acordar cómo trabajar.",
+"A mitad del prototipo surge la propuesta de sumar partidas en línea. Podría hacer el juego más atractivo, pero cambiaría todo el plan de trabajo.",
+"Al integrar el prototipo, los personajes aparecen deformados. Arte y programación discuten en el chat y cada área asegura que la otra falló.",
+"Se hizo la primera prueba con estudiantes y la mayoría no supo qué hacer en los primeros minutos. El lanzamiento ya tiene fecha anunciada.",
+"Una editora conocida vio el avance y quiere publicar el juego. Envió un contrato y espera respuesta, mientras las opiniones internas están divididas.",
+"La fecha prometida está muy cerca y el trabajo pendiente no alcanza en el calendario. El ánimo baja y algunos proponen trabajar de madrugada.",
+"Horas después del estreno, varios jugadores pierden su progreso. Los mensajes se acumulan y el equipo debe reaccionar de inmediato.",
+"Cada persona diseña pensando en un jugador distinto, y eso ya produce choques sobre el nivel de dificultad, el formato y los temas.",
+"La idea convence, pero los ahorros no bastan para desarrollarla completa. Se abren varios caminos para conseguir dinero, cada uno con condiciones.",
+"Durante la investigación aparece un juego ya publicado con una propuesta muy similar. La noticia pone en duda semanas de ilusión.",
+"Tras la lluvia de ideas quedaron cuatro propuestas y cada integrante defiende la suya. La discusión sube de tono y el calendario sigue corriendo.",
+"Una computadora falló y desaparecieron varios días de avances que solo estaban guardados ahí. El equipo se entera justo antes de reunirse.",
+"Alguien descubre un programa que promete hacer en horas lo que hoy toma días. Adoptarlo obligaría a cambiar la forma de trabajar.",
+"El equipo se reúne varias veces por semana, pero sale sin decisiones claras. Luego aparecen tareas olvidadas y malentendidos.",
+"Con el prototipo avanzado, el cliente pide cambiar el tema principal del juego. Quiere la misma fecha de entrega y no menciona más pago.",
+"Faltan pocos días para el estreno y se espera mucho más público del previsto. Nadie sabe cuántas personas soportará el sistema.",
+"El juego está casi listo y hay que definir su precio. La decisión afectará quién puede usarlo y si el estudio puede sostenerse.",
+"El estreno se acerca y casi nadie fuera del estudio sabe que el juego existe. Hay poco dinero para darlo a conocer.",
+"Una persona con muchos seguidores publica que no pudo disfrutar el juego. Los comentarios se multiplican y algunos clientes preguntan qué harán.",
+"La persona que más conoce el proyecto recibió una oferta de otra empresa. Pidió hablar, y su salida dejaría varias tareas detenidas.",
+"Una universidad quiere usar el juego en varias carreras y pide nuevas funciones. Sería el ingreso más grande en la historia del estudio.",
+"Por primera vez sobra dinero a fin de año. Todos tienen una idea distinta sobre cómo usarlo y esperan saber qué se decidirá.",
+"El estudio duplicó su tamaño en un mes. Las personas nuevas tienen ganas de aportar, pero avanzan lento y el resto no da abasto."
+].forEach((d,n)=>C[n].d=d);
