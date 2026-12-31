@@ -44,17 +44,8 @@ input{width:100%;background:#fff;text-align:center}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="arte.js"></script>
+<script src="cartas.js"></script>
 <script>
-// Cartas: s situación, p pistas, o opciones, e [capital,confianza] ({d:[éxito,fallo]} usa dado), l lección
-const C=[
-{s:"¿Qué juego hacemos?",p:["Hay fondos para 3 meses.","Los profesores buscan juegos cortos.","Un mundo 3D tomaría un año.","Nadie sabe modelar en 3D."],o:["Hacer un RPG 3D","Hacer un juego 2D corto","Que cada quien haga su prototipo"],e:[[-3,0],[0,1],[0,-1]],l:"Una meta compartida enfoca los recursos."},
-{s:"¿Cómo nos organizamos?",p:["Rehacer trabajo cuesta dinero.","Los cambios del cliente le llegan a cualquiera.","Dos personas ya programaron lo mismo.","Todos quieren opinar en todo."],o:["Un responsable por área, con consulta","Todos hacen de todo","Un jefe decide todo"],e:[[0,1],[-1,0],[0,-2]],l:"Los roles claros evitan duplicar trabajo."},
-{s:"Piden agregar modo en línea",p:["Un cliente paga por una demo este mes.","Al cliente le interesa la historia, no jugar en línea.","El modo en línea toma 6 semanas.","Dos personas están ilusionadas con el modo en línea."],o:["Agregarlo","Descartarlo sin discutir","Dejarlo para la versión 2 y explicar por qué"],e:[{d:[[3,0],[-3,0]]},[0,-1],[1,0]],l:"Priorizar un producto mínimo viable protege al equipo."},
-{s:"Arte y código se culpan",p:["Cada semana perdida cuesta caro.","La demo es en 10 días.","Las imágenes llegan en tamaños distintos.","Nunca se acordó un formato."],o:["Buscar quién falló","Reunirse y acordar un formato","Ignorarlo"],e:[[0,-2],[0,1],[-1,-1]],l:"Un conflicto se resuelve atacando el problema, no a la persona."},
-{s:"Los probadores no entienden el tutorial",p:["Aguantamos una semana de atraso.","Las reseñas iniciales pesan mucho.","Arreglarlo toma 5 días.","Quien lo diseñó está a la defensiva."],o:["Revisarlo en equipo sin culpar","Publicar así","Rehacerlo sin avisar al autor"],e:[[-1,1],[-2,0],[0,-2]],l:"La retroalimentación respetuosa mejora el producto."},
-{s:"Una editora ofrece dinero",p:["La oferta cubre 4 meses.","La editora exige exclusividad.","Piden una fecha imposible.","El equipo quiere conservar su idea."],o:["Firmar ya","Rechazar","Negociar fecha y condiciones"],e:[{d:[[4,0],[-1,-2]]},[0,0],[3,0]],l:"Negociar con información de todos crea mejores acuerdos."},
-{s:"No llegamos a la fecha",p:["Mover la fecha es posible, pero no gratis.","Se puede lanzar con menos niveles.","Faltan 3 niveles y solo cabe 1.","Hay señales de agotamiento."],o:["Trasnochar dos semanas","Lanzar con menos niveles","Cancelar"],e:[{d:[[2,0],[0,-3]]},[1,1],[-3,0]],l:"Cuidar al equipo también es gestionar la empresa."},
-{s:"Error grave el día del estreno",p:["Los reembolsos ya empezaron.","El público valora que se le avise.","La solución toma un día con ayuda.","Quien cometió el error quiere ocultarlo."],o:["Avisar y resolverlo juntos","Callar y corregir","Señalar al responsable"],e:[[2,1],[-1,0],[0,-3]],l:"La responsabilidad compartida genera confianza."}];
 const ROL=["Finanzas","Mercado","Programación","Talento"],MAPA={2:[[0,2],[1,3]],3:[[0,3],[1],[2]],4:[[0],[1],[2],[3]]};
 const ETAPA=["Idea","Prototipo","Lanzamiento","Empresa"],NORMAS=["Segunda oportunidad: repetir un dado fallido","Más diálogo: 30 segundos extra","Red de apoyo: proteger 1 de confianza"];
 const REGLAS="Objetivo: dirigir juntos un estudio y completar 4 rondas.\nCada cargo tiene pistas privadas: cuéntenlas sin mostrar la pantalla.\nVoten en secreto. En empate decide el vocero, que rota.\nDado: con unanimidad se gana con 3 o más; sin ella, con 5 o más.\nCada ronda cuesta 1 de capital.\nPierden si el capital o la confianza llegan a 0.\nPuntaje final = capital + confianza.";
@@ -92,7 +83,7 @@ function aplicar(E,c,k){
 }
 function elegir(E,i,unanime){
   if(E.origen==="norma"){E.norma=i;return fase(E,"voto",tiempo(E))}
-  const c=C[E.r];let ef=c.e[i],dado="";
+  const c=C[E.mazo[E.r]];let ef=c.e[i],dado="";
   if(ef.d){
     const meta=unanime?3:5,tirar=()=>1+Math.floor(Math.random()*6);let d=tirar();
     dado=`🎲 Salió ${d} (necesitaban ${meta} o más)`;
@@ -131,7 +122,7 @@ function anfitrion(){
 setInterval(()=>{if(R){anfitrion();const E=leer(),t=document.getElementById("t");if(E&&t){const s=String(Math.max(0,Math.ceil((E.fin-ahora())/1000)));if(s!==t.textContent&&+s<=5&&+s>0)sonar("tic");t.textContent=s}}},500);
 
 const votar=x=>sonar("voto")||sala.child("votos/j"+yo).set(leer().paso+":"+x);
-const empezar=()=>sala.child("estado").set(JSON.stringify({cap:10,conf:5,r:0,norma:-1,usado:false,paso:1,fase:"voto",fin:ahora()+90000}));
+const empezar=()=>sala.child("estado").set(JSON.stringify({mazo:sortear(),cap:10,conf:5,r:0,norma:-1,usado:false,paso:1,fase:"voto",fin:ahora()+90000}));
 const op=(l,t,mio)=>`<button class="op ${mio===l?"sel":""}" onclick="votar('${l}')"><span class="letra">${l}</span>${esc(t)}</button>`;
 const marco=(banda,cuerpo,color="#ffc83d")=>`<div class="marco"><div class="banda" style="background:${color}">${banda}</div>${cuerpo}</div>`;
 
@@ -140,18 +131,18 @@ function vista(){
   const J=R.jugadores,E=leer(),salir=`<button onclick="location.reload()">Volver al inicio</button>`;
   if(J.some(j=>j.fuera))return marco("Partida interrumpida","<h2>Alguien salió de la partida</h2>","#ff8a7a")+salir;
   if(!E)return `${LOGO}<h2>Sala ${codigo}</h2><p>Compartan este código con su equipo.</p><div class="asientos">${CARGO.map(([ic,col],i)=>`<div class="marco" style="background:${J[i]?col:"#d9d4ee"}">${icono(ic,"#fff8e8")}<br>${J[i]?esc(J[i].n):"Libre"}</div>`).join("")}</div><br>${yo?"<p>Esperando a quien creó la sala.</p>":J.length>1?`<button onclick="empezar()">Empezar partida</button>`:"<p>Falta al menos una persona.</p>"}`;
-  const c=C[E.r],ronda=Math.floor(E.r/2),mio=(String((R.votos||{})["j"+yo]||"").startsWith(E.paso+":"))?R.votos["j"+yo].split(":")[1]:"";
+  const c=C[E.mazo[E.r]],ronda=Math.floor(E.r/2),mio=(String((R.votos||{})["j"+yo]||"").startsWith(E.paso+":"))?R.votos["j"+yo].split(":")[1]:"";
   let h=`<div class="tablero">${ETAPA.map((e,i)=>`<div class="${i===ronda?"aqui":""}">${icono(["foco","codigo","cohete","trofeo"][i])}${e}</div>`).join("")}</div><div class="hud"><div>${icono("moneda","#ffc83d")} Capital ${E.cap}</div><div aria-label="Confianza ${E.conf} de 8">${Array.from({length:8},(_,i)=>icono("corazon",i<E.conf?"#ff6b6b":"#ddd")).join("")}</div></div>`;
   if(E.fase==="fin"){
     const p=E.cap+E.conf,mal=perdio(E),titulo=mal?"La empresa cerró":p>=16?"Empresa consolidada":p>=10?"Empresa en crecimiento":"Sobrevivientes";
-    return h+marco(titulo,`<div style="padding:16px;text-align:center">${icono(mal?"rayo":"trofeo","#ffc83d")}<div class="pts">${p}</div>puntos</div>`,mal?"#ff8a7a":"#ffc83d")+`<div class="card">Lo aprendido:\n${C.slice(0,E.r+1).map(k=>"• "+k.l).join("\n")}\n\n¿Qué haría distinto su equipo?</div>`+salir;
+    return h+marco(titulo,`<div style="padding:16px;text-align:center">${icono(mal?"rayo":"trofeo","#ffc83d")}<div class="pts">${p}</div>puntos</div>`,mal?"#ff8a7a":"#ffc83d")+`<div class="card">Lo aprendido:\n${E.mazo.slice(0,E.r+1).map(n=>"• "+C[n].l).join("\n")}\n\n¿Qué haría distinto su equipo?</div>`+salir;
   }
   if(E.fase==="res"){
     const d=[...E.res.matchAll(/(?:Salió|Repetido:) (\d)/g)].pop();
     return h+marco("Resultado",`<div style="padding:16px;white-space:pre-line">${d?dado(+d[1])+"<br>":""}${esc(E.res.replace("🎲 ",""))}</div>`,"#2ed3c6")+`<button class="${mio?"sel":""}" onclick="votar('OK')">Continuar</button><p>${votos(E,["OK"]).filter(x=>x).length} de ${J.length} listos</p>`;
   }
   const esNorma=E.fase==="norma"||(E.fase==="desempate"&&E.origen==="norma"),vocero=esc(J[E.r%J.length].n);
-  h+=esNorma?marco("Norma del equipo","<h2>Elijan una norma para el resto de la partida</h2>","#b9a4ff"):marco(`Reto ${E.r+1} de 8`,`<h2>${icono(RETO[E.r],"#ffc83d")}<br>${c.s}</h2>`);
+  h+=esNorma?marco("Norma del equipo","<h2>Elijan una norma para el resto de la partida</h2>","#b9a4ff"):marco(`Reto ${E.r+1} de 8`,`<h2>${icono(c.i,"#ffc83d")}<br>${c.s}</h2>`);
   if(!esNorma)h+=MAPA[J.length][yo].map(k=>marco(`${icono(CARGO[k][0],"#fff8e8")} ${ROL[k]}: solo usted ve esto`,`<div style="padding:14px">${c.p[k]}</div>`,CARGO[k][1])).join("");
   if(E.fase==="desempate")h+=`<p>Empate entre ${E.empate.map(i=>"ABC"[i]).join(" y ")}. Decide ${vocero}.</p>`;
   else h+=`<p>${icono("reloj","#fff8e8")} <b id="t">${Math.max(0,Math.ceil((E.fin-ahora())/1000))}</b> s. Vocero: ${vocero}. Ya votaron ${votos(E,["A","B","C"]).filter(x=>x).length} de ${J.length}.</p>`;
