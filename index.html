@@ -45,10 +45,11 @@ input{width:100%;background:#fff;text-align:center}
 <script src="firebase-config.js"></script>
 <script src="arte.js"></script>
 <script src="cartas.js"></script>
+<script src="musica.js"></script>
 <script>
 const ROL=["Finanzas","Mercado","Programación","Talento"],MAPA={2:[[0,2],[1,3]],3:[[0,3],[1],[2]],4:[[0],[1],[2],[3]]};
 const ETAPA=["Idea","Prototipo","Lanzamiento","Empresa"],NORMAS=["Segunda oportunidad: repetir un dado fallido","Más diálogo: 30 segundos extra","Red de apoyo: proteger 1 de confianza"];
-const REGLAS="Objetivo: dirigir juntos un estudio y completar 4 rondas.\nCada cargo tiene pistas privadas: cuéntenlas sin mostrar la pantalla.\nVoten: todos ven quién eligió cada opción y pueden cambiar su voto. En empate decide el vocero, que rota.\nDado: con unanimidad se gana con 3 o más; sin ella, con 5 o más.\nCada ronda cuesta 1 de capital.\nPierden si el capital o la confianza llegan a 0.\nPuntaje final = capital + confianza.";
+const REGLAS="Objetivo: dirigir juntos un estudio y completar 4 rondas.\nCada cargo tiene pistas privadas: cuéntenlas sin mostrar la pantalla.\nVoten: todos ven quién eligió cada opción y pueden cambiar su voto. En empate decide el vocero, que rota.\nDado: con unanimidad se gana con 3 o más; sin ella, con 5 o más.\nCada ronda cuesta 3 de capital.\nPierden si el capital o la confianza llegan a 0.\nPuntaje final = capital + confianza.";
 
 const $=document.getElementById("app");
 const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
@@ -79,7 +80,7 @@ const tiempo=E=>(E.r>=6?60:90)+(E.norma===1?30:0);
 const perdio=E=>E.cap<=0||E.conf<=0;
 function aplicar(E,c,k){
   if(k<0&&E.norma===2&&E.r>=4&&!E.usado){k++;E.usado=true}
-  E.cap=Math.max(0,E.cap+c);E.conf=Math.max(0,Math.min(8,E.conf+k));
+  E.cap=Math.max(0,E.cap+c);E.conf=Math.max(0,Math.min(7,E.conf+k));
 }
 function elegir(E,i,unanime){
   if(E.origen==="norma"){E.norma=i;return fase(E,"voto",tiempo(E))}
@@ -91,7 +92,7 @@ function elegir(E,i,unanime){
     ef=ef.d[d>=meta?0:1];
   }
   const c0=E.cap,k0=E.conf,s=n=>(n>0?"+":"")+n;aplicar(E,...ef);
-  E.res=`Eligieron: ${c.o[i]}\n${dado}\nCapital ${s(E.cap-c0)}, confianza ${s(E.conf-k0)}\n\nLección: ${c.l}${E.r%2?"\nAl continuar pagan la ronda: capital -1":""}`;
+  E.res=`Eligieron: ${c.o[i]}\n${dado}\nCapital ${s(E.cap-c0)}, confianza ${s(E.conf-k0)}\n\nLección: ${c.l}${E.r%2?"\nAl continuar pagan la ronda: capital -3":""}`;
   fase(E,"res");
 }
 function anfitrion(){
@@ -113,7 +114,7 @@ function anfitrion(){
     const i=abc.indexOf(votos(E,abc)[E.r%R.jugadores.length]);
     if(E.empate.includes(i))elegir(E,i,false);
   }else if(votos(E,["OK"]).every(x=>x)){
-    if(!perdio(E)&&E.r%2)E.cap--;
+    if(!perdio(E)&&E.r%2)E.cap=Math.max(0,E.cap-3);
     if(perdio(E)||E.r===7)fase(E,"fin");
     else{E.r++;E.r===4?fase(E,"norma",90):fase(E,"voto",tiempo(E))}
   }
@@ -127,12 +128,17 @@ const op=(l,t,mio)=>`<button class="op ${mio===l?"sel":""}" onclick="votar('${l}
 const marco=(banda,cuerpo,color="#ffc83d",clase="")=>`<div class="marco ${clase}"><div class="banda" style="background:${color}">${banda}</div>${cuerpo}</div>`;
 
 function vista(){
-  if(!R)return `${LOGO}<h1>Sinergia</h1><p class="lema">GESTIÓN EMPRESARIAL · ESTUDIO DE JUEGOS</p><p><b>El juego de crear un estudio, juntos.</b><br>De 2 a 4 jugadores. Cada quien sabe solo una parte.</p><input id="nom" placeholder="Su nombre" maxlength="16" aria-label="Su nombre"><button onclick="entrar(true)">Crear sala</button><input id="cod" placeholder="Código de sala" aria-label="Código de sala"><button onclick="entrar(false)">Unirse a la sala</button>${marco("Cómo se juega",`<div style="padding:14px;white-space:pre-line;text-align:left">${REGLAS}</div>`,"#2ed3c6")}`;
+  if(!R)return `${LOGO}<h1>Sinergia</h1><p class="lema">GESTIÓN EMPRESARIAL · ESTUDIO DE JUEGOS</p><p><b>El juego de crear un estudio, juntos.</b><br>De 2 a 4 jugadores. Cada quien sabe solo una parte.</p><input id="nom" placeholder="Su nombre" maxlength="16" aria-label="Su nombre"><button onclick="entrar(true)">Crear sala</button><input id="cod" placeholder="Código de sala" aria-label="Código de sala"><button onclick="entrar(false)">Unirse a la sala</button>${marco("Cómo se juega",`<div style="padding:14px;white-space:pre-line;text-align:left">${REGLAS}</div>`,"#2ed3c6")}${marco("Elaborado por",`<div style="padding:14px;white-space:pre-line">Abarca Quiros Bryan David
+Araya Murillo Bianca Maria
+Burger Marin Daniel
+Cordero Cordoba Raquel
+Gutierrez Hernandez Manrique Damian
+Rueda Carrillo Nazareth Daleska</div>`,"#b9a4ff")}`;
   const J=R.jugadores,E=leer(),salir=`<button onclick="location.reload()">Volver al inicio</button>`;
   if(J.some(j=>j.fuera))return marco("Partida interrumpida","<h2>Alguien salió de la partida</h2>","#ff8a7a")+salir;
   if(!E)return `${LOGO}<h2>Sala ${codigo}</h2><p>Compartan este código con su equipo.</p><div class="asientos">${CARGO.map(([ic,col],i)=>`<div class="marco" style="background:${J[i]?col:"#d9d4ee"}">${icono(ic,"#fff8e8")}<br>${J[i]?esc(J[i].n):"Libre"}</div>`).join("")}</div><br>${yo?"<p>Esperando a quien creó la sala.</p>":J.length>1?`<button onclick="empezar()">Empezar partida</button>`:"<p>Falta al menos una persona.</p>"}`;
   const c=C[E.mazo[E.r]],ronda=Math.floor(E.r/2),mio=(String((R.votos||{})["j"+yo]||"").startsWith(E.paso+":"))?R.votos["j"+yo].split(":")[1]:"";
-  let h=`<div class="tablero">${ETAPA.map((e,i)=>`<div class="${i===ronda?"aqui":""}">${icono(["foco","codigo","cohete","trofeo"][i])}${e}</div>`).join("")}</div><div class="hud"><div>${icono("moneda","#ffc83d")} Capital ${E.cap}</div><div aria-label="Confianza ${E.conf} de 8">${Array.from({length:8},(_,i)=>icono("corazon",i<E.conf?"#ff6b6b":"#ddd")).join("")}</div></div>`;
+  let h=`<div class="tablero">${ETAPA.map((e,i)=>`<div class="${i===ronda?"aqui":""}">${icono(["foco","codigo","cohete","trofeo"][i])}${e}</div>`).join("")}</div><div class="hud"><div>${icono("moneda","#ffc83d")} Capital ${E.cap}</div><div aria-label="Confianza ${E.conf} de 7">${Array.from({length:7},(_,i)=>icono("corazon",i<E.conf?"#ff6b6b":"#ddd")).join("")}</div></div>`;
   if(E.fase==="fin"){
     const p=E.cap+E.conf,mal=perdio(E),titulo=mal?"La empresa cerró":p>=16?"Empresa consolidada":p>=10?"Empresa en crecimiento":"Sobrevivientes";
     return h+marco(titulo,`<div style="padding:16px;text-align:center">${icono(mal?"rayo":"trofeo","#ffc83d")}<div class="pts">${p}</div>puntos</div>`,mal?"#ff8a7a":"#ffc83d")+`<div class="card">Lo aprendido:\n${E.mazo.slice(0,E.r+1).map(n=>"• "+C[n].l).join("\n")}\n\n¿Qué haría distinto su equipo?</div>`+salir;
