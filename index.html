@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sinergia</title>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@600;800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#23185c;--card:#fff8e8;--ink:#1d1540;--teal:#2ed3c6;--sun:#ffc83d;--coral:#ff6b6b}
 *{box-sizing:border-box}
@@ -127,7 +127,7 @@ const op=(l,t,mio)=>`<button class="op ${mio===l?"sel":""}" onclick="votar('${l}
 const marco=(banda,cuerpo,color="#ffc83d",clase="")=>`<div class="marco ${clase}"><div class="banda" style="background:${color}">${banda}</div>${cuerpo}</div>`;
 
 function vista(){
-  if(!R)return `${LOGO}<h1>Sinergia</h1><p class="lema">&gt; estudio de videojuegos_</p><p><b>El juego de crear un estudio, juntos.</b><br>De 2 a 4 jugadores. Cada quien sabe solo una parte.</p><input id="nom" placeholder="Su nombre" maxlength="16" aria-label="Su nombre"><button onclick="entrar(true)">Crear sala</button><input id="cod" placeholder="Código de sala" aria-label="Código de sala"><button onclick="entrar(false)">Unirse a la sala</button>${marco("Cómo se juega",`<div style="padding:14px;white-space:pre-line;text-align:left">${REGLAS}</div>`,"#2ed3c6")}`;
+  if(!R)return `${LOGO}<h1>Sinergia</h1><p class="lema">GESTIÓN EMPRESARIAL · ESTUDIO DE JUEGOS</p><p><b>El juego de crear un estudio, juntos.</b><br>De 2 a 4 jugadores. Cada quien sabe solo una parte.</p><input id="nom" placeholder="Su nombre" maxlength="16" aria-label="Su nombre"><button onclick="entrar(true)">Crear sala</button><input id="cod" placeholder="Código de sala" aria-label="Código de sala"><button onclick="entrar(false)">Unirse a la sala</button>${marco("Cómo se juega",`<div style="padding:14px;white-space:pre-line;text-align:left">${REGLAS}</div>`,"#2ed3c6")}`;
   const J=R.jugadores,E=leer(),salir=`<button onclick="location.reload()">Volver al inicio</button>`;
   if(J.some(j=>j.fuera))return marco("Partida interrumpida","<h2>Alguien salió de la partida</h2>","#ff8a7a")+salir;
   if(!E)return `${LOGO}<h2>Sala ${codigo}</h2><p>Compartan este código con su equipo.</p><div class="asientos">${CARGO.map(([ic,col],i)=>`<div class="marco" style="background:${J[i]?col:"#d9d4ee"}">${icono(ic,"#fff8e8")}<br>${J[i]?esc(J[i].n):"Libre"}</div>`).join("")}</div><br>${yo?"<p>Esperando a quien creó la sala.</p>":J.length>1?`<button onclick="empezar()">Empezar partida</button>`:"<p>Falta al menos una persona.</p>"}`;
